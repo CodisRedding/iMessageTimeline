@@ -1,7 +1,5 @@
 import SwiftUI
 
-import SwiftUI
-
 struct ContentView: View {
     @State private var messages: [Message] = []
     @State private var selectedDate = Date()
@@ -44,7 +42,7 @@ struct ContentView: View {
 
     private var monthDates: [Date] {
         let dates = Set(messages.map { $0.date.startOfMonth() })
-        return dates.sorted(by: <)  // ← CHANGED FROM > TO < — oldest first
+        return dates.sorted(by: >)  // ← CHANGE < TO > (newest first)
     }
 
     private func scrollToDate(_ date: Date) {
@@ -102,35 +100,48 @@ struct DateCarousel: View {
     let allDates: [Date]
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 24) {
-                ForEach(allDates, id: \.self) { date in
-                    VStack(spacing: 4) {
-                        Text(date, format: .dateTime.year())
-                            .font(.title2.bold())
-                            .foregroundColor(.primary)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 24) {
+                    ForEach(allDates, id: \.self) { date in
+                        VStack(spacing: 4) {
+                            Text(date, format: .dateTime.year())
+                                .font(.title2.bold())
+                                .foregroundColor(.primary)
 
-                        Text(date, format: .dateTime.month(.wide))
-                            .font(.title3)
-                            .foregroundColor(selectedDate.isSameMonth(as: date) ? .accentColor : .secondary)
-                    }
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(selectedDate.isSameMonth(as: date) ? Color.accentColor.opacity(0.2) : Color.clear)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-                            )
-                    )
-                    .onTapGesture {
-                        withAnimation { selectedDate = date }
+                            Text(date, format: .dateTime.month(.wide))
+                                .font(.title3)
+                                .foregroundColor(selectedDate.isSameMonth(as: date) ? .accentColor : .secondary)
+                        }
+                        .padding(16)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(selectedDate.isSameMonth(as: date) ? Color.accentColor.opacity(0.2) : Color.clear)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+                                )
+                        )
+                        .onTapGesture {
+                            withAnimation { selectedDate = date }
+                        }
+                        .id(date)  // This enables scrolling to it
                     }
                 }
+                .padding(.horizontal)
             }
-            .padding(.horizontal)
+            .onAppear {
+                // Auto-scroll to newest month on launch
+                if let newest = allDates.first {  // first = newest now
+                    proxy.scrollTo(newest, anchor: .center)
+                }
+            }
+            .onChange(of: selectedDate) { newDate in
+                withAnimation {
+                    proxy.scrollTo(newDate, anchor: .center)
+                }
+            }
         }
-        .scrollClipDisabled()
     }
 }
 
