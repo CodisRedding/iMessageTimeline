@@ -1,0 +1,46 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+!default.pbxuser
+!default.mode1v3
+!default.mode2v3
+!default.perspectivev3
+xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods
+Pods/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Local data (contains personal iMessage data)
+LocalData/
+
+# Library files (iMessage database and attachments)
+chat.db
+chat.db-wal
+chat.db-shm
+*.abcddb
+*.abcddb-wal
+*.abcddb-shm
+Attachments/
+
+# Temporary files
+*.swp
+*.swo
+*~

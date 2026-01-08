@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 90;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -54,25 +54,19 @@
 /* Begin PBXFrameworksBuildPhase section */
 		EC6382DD2EDF7F6F00B4CCD7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				EC065FF82EDFE1AD0000CD32 /* SQLite in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382EA2EDF7F7100B4CCD7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382F42EDF7F7100B4CCD7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -110,8 +104,6 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				EC6382E22EDF7F6F00B4CCD7 /* iMessageTimeline */,
 			);
@@ -140,8 +132,6 @@
 				EC6382F02EDF7F7100B4CCD7 /* iMessageTimelineTests */,
 			);
 			name = iMessageTimelineTests;
-			packageProductDependencies = (
-			);
 			productName = iMessageTimelineTests;
 			productReference = EC6382ED2EDF7F7100B4CCD7 /* iMessageTimelineTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -163,8 +153,6 @@
 				EC6382FA2EDF7F7100B4CCD7 /* iMessageTimelineUITests */,
 			);
 			name = iMessageTimelineUITests;
-			packageProductDependencies = (
-			);
 			productName = iMessageTimelineUITests;
 			productReference = EC6382F72EDF7F7100B4CCD7 /* iMessageTimelineUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -204,7 +192,7 @@
 			packageReferences = (
 				EC06B5B62EDF800B0000CD32 /* XCRemoteSwiftPackageReference "SQLite.swift" */,
 			);
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 90;
 			productRefGroup = EC6382E12EDF7F6F00B4CCD7 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -219,48 +207,36 @@
 /* Begin PBXResourcesBuildPhase section */
 		EC6382DE2EDF7F6F00B4CCD7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382EB2EDF7F7100B4CCD7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382F52EDF7F7100B4CCD7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		EC6382DC2EDF7F6F00B4CCD7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382E92EDF7F7100B4CCD7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EC6382F32EDF7F7100B4CCD7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -278,7 +254,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		EC6382FF2EDF7F7100B4CCD7 /* Debug */ = {
+		EC6382FF2EDF7F7100B4CCD7 /* Debug configuration for PBXProject "iMessageTimeline" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -342,7 +318,7 @@
 			};
 			name = Debug;
 		};
-		EC6383002EDF7F7100B4CCD7 /* Release */ = {
+		EC6383002EDF7F7100B4CCD7 /* Release configuration for PBXProject "iMessageTimeline" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -398,7 +374,7 @@
 			};
 			name = Release;
 		};
-		EC6383022EDF7F7100B4CCD7 /* Debug */ = {
+		EC6383022EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimeline" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -431,7 +407,7 @@
 			};
 			name = Debug;
 		};
-		EC6383032EDF7F7100B4CCD7 /* Release */ = {
+		EC6383032EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimeline" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -464,7 +440,7 @@
 			};
 			name = Release;
 		};
-		EC6383052EDF7F7100B4CCD7 /* Debug */ = {
+		EC6383052EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimelineTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -485,7 +461,7 @@
 			};
 			name = Debug;
 		};
-		EC6383062EDF7F7100B4CCD7 /* Release */ = {
+		EC6383062EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimelineTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -506,7 +482,7 @@
 			};
 			name = Release;
 		};
-		EC6383082EDF7F7100B4CCD7 /* Debug */ = {
+		EC6383082EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimelineUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -525,7 +501,7 @@
 			};
 			name = Debug;
 		};
-		EC6383092EDF7F7100B4CCD7 /* Release */ = {
+		EC6383092EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimelineUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -550,37 +526,33 @@
 		EC6382DB2EDF7F6F00B4CCD7 /* Build configuration list for PBXProject "iMessageTimeline" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				EC6382FF2EDF7F7100B4CCD7 /* Debug */,
-				EC6383002EDF7F7100B4CCD7 /* Release */,
+				EC6382FF2EDF7F7100B4CCD7 /* Debug configuration for PBXProject "iMessageTimeline" */,
+				EC6383002EDF7F7100B4CCD7 /* Release configuration for PBXProject "iMessageTimeline" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		EC6383012EDF7F7100B4CCD7 /* Build configuration list for PBXNativeTarget "iMessageTimeline" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				EC6383022EDF7F7100B4CCD7 /* Debug */,
-				EC6383032EDF7F7100B4CCD7 /* Release */,
+				EC6383022EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimeline" */,
+				EC6383032EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimeline" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		EC6383042EDF7F7100B4CCD7 /* Build configuration list for PBXNativeTarget "iMessageTimelineTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				EC6383052EDF7F7100B4CCD7 /* Debug */,
-				EC6383062EDF7F7100B4CCD7 /* Release */,
+				EC6383052EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimelineTests" */,
+				EC6383062EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimelineTests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		EC6383072EDF7F7100B4CCD7 /* Build configuration list for PBXNativeTarget "iMessageTimelineUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				EC6383082EDF7F7100B4CCD7 /* Debug */,
-				EC6383092EDF7F7100B4CCD7 /* Release */,
+				EC6383082EDF7F7100B4CCD7 /* Debug configuration for PBXNativeTarget "iMessageTimelineUITests" */,
+				EC6383092EDF7F7100B4CCD7 /* Release configuration for PBXNativeTarget "iMessageTimelineUITests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */

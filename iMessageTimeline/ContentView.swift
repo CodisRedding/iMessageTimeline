@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct ContentView: View {
     @State private var messages: [Message] = []
@@ -13,20 +14,39 @@ struct ContentView: View {
                     .background(.ultraThinMaterial)
                     .padding(.top, 8)
 
-                // MAIN TIMELINE — fills all remaining space
-                ScrollView(.horizontal, showsIndicators: true) {
-                    LazyHStack(spacing: 32) {  // ← PERFECT: tight but breathing room
-                        ForEach(conversationBlocks(), id: \.id) { block in
-                            ConversationBlockView(block: block)
-                                .identifiable(block.id.uuidString)
+                // MAIN CONTINUOUS TIMELINE — single vertical scroll spanning months
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical, showsIndicators: true) {
+                        LazyVStack(alignment: .center, spacing: 32, pinnedViews: []) {
+                            ForEach(monthSections, id: \.id) { section in
+                                MonthSectionView(section: section)
+                                    .id(section.id) // anchor for scrolling to month
+                            }
+                        }
+                        .padding(.vertical, 24)
+                        .padding(.horizontal, 32)
+                    }
+                    .background(Color(.windowBackgroundColor))
+                    .onChange(of: selectedDate) { _, newDate in
+                        // Scroll to the section for the selected month
+                        let monthID = newDate.startOfMonth()
+                        withAnimation {
+                            proxy.scrollTo(monthID, anchor: .top)
                         }
                     }
-                    .padding(32)  // ← tight padding
+                    .onAppear {
+                        // On first appear, scroll to newest month
+                        if let newest = monthDates.first {
+                            DispatchQueue.main.async {
+                                withAnimation {
+                                    proxy.scrollTo(newest, anchor: .top)
+                                }
+                            }
+                        }
+                    }
                 }
-                .background(Color(.windowBackgroundColor))
             }
         }
-//        .ignoresSafeArea(edges: .top)
         .onAppear {
             messages = MessagesDB.shared.loadAllMessages()
                 .sorted { $0.date < $1.date }
@@ -34,67 +54,179 @@ struct ContentView: View {
                 selectedDate = latest.startOfMonth()
             }
         }
-        .onChange(of: selectedDate) { _, newDate in
-            scrollToDate(newDate)
-        }
         .navigationTitle("iMessage Timeline 1.1.0")
     }
 
+    // MARK: - Derived data
+
+    // All distinct month starts, newest first (matches carousel expectation)
     private var monthDates: [Date] {
         let dates = Set(messages.map { $0.date.startOfMonth() })
-        return dates.sorted(by: >)  // ← CHANGE < TO > (newest first)
+        return dates.sorted(by: >)
     }
 
-    private func scrollToDate(_ date: Date) {
-        let targetMonth = Calendar.current.dateComponents([.year, .month], from: date)
-
-        guard let targetBlock = conversationBlocks().first(where: { block in
-            block.messages.contains { msg in
-                let msgComponents = Calendar.current.dateComponents([.year, .month], from: msg.date)
-                return msgComponents == targetMonth
-            }
-        }) else { return }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            guard let scrollView = NSApp.keyWindow?.contentView?
-                    .subviews.compactMap({ $0 as? NSScrollView }).first,
-                  let targetView = scrollView.documentView?.subviews
-                    .first(where: { $0.identifier?.rawValue == targetBlock.id.uuidString })
-            else { return }
-
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.6
-                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                scrollView.scrollToVisible(targetView.frame.insetBy(dx: -100, dy: -100))
-            }
+    // Build month sections across all messages, newest month first
+    private var monthSections: [MonthSection] {
+        // Group messages by month start date
+        let groupedByMonth = Dictionary(grouping: messages) { (msg: Message) in
+            msg.date.startOfMonth()
         }
-    }
 
-    private func conversationBlocks() -> [ConversationBlock] {
-        let targetMonth = Calendar.current.dateComponents([.year, .month], from: selectedDate)
-        
-        let filteredMessages = messages.filter { msg in
-            let msgMonth = Calendar.current.dateComponents([.year, .month], from: msg.date)
-            return msgMonth == targetMonth
-        }
-        
-        var blocks: [ConversationBlock] = []
-        var current = ConversationBlock()
-        
-        for msg in filteredMessages {
-            if current.chatID != msg.chatID && !current.messages.isEmpty {
-                blocks.append(current)
-                current = ConversationBlock()
+        // Sort months newest first
+        let sortedMonths = groupedByMonth.keys.sorted(by: >)
+
+        // For each month, optionally group by chatID into conversation blocks
+        return sortedMonths.map { monthStart in
+            let monthMessages = groupedByMonth[monthStart]!.sorted { $0.date < $1.date }
+
+            // Build conversation blocks per chatID in chronological message order
+            var blocks: [ConversationBlock] = []
+            var current = ConversationBlock()
+            for msg in monthMessages {
+                if current.chatID != msg.chatID && !current.messages.isEmpty {
+                    blocks.append(current)
+                    current = ConversationBlock()
+                }
+                current.chatID = msg.chatID
+                current.messages.append(msg)
             }
-            current.chatID = msg.chatID
-            current.messages.append(msg)
+            if !current.messages.isEmpty { blocks.append(current) }
+
+            return MonthSection(id: monthStart, monthStart: monthStart, blocks: blocks)
         }
-        if !current.messages.isEmpty { blocks.append(current) }
-        return blocks
     }
 }
 
-// MARK: - THE BEAUTIFUL DATE CAROUSEL
+// MARK: - Month Section
+
+struct MonthSection: Identifiable {
+    // Use the month start Date as a stable id for ScrollViewReader
+    let id: Date
+    let monthStart: Date
+    let blocks: [ConversationBlock]
+}
+
+struct MonthSectionView: View {
+    let section: MonthSection
+
+    var body: some View {
+        VStack(spacing: 18) {
+            // Month header
+            HStack {
+                Text(section.monthStart, format: .dateTime.month(.wide).year())
+                    .font(.largeTitle.bold())
+                    .foregroundColor(.primary)
+                Spacer()
+            }
+            .padding(.horizontal, 8)
+
+            // Horizontal scroll of conversation blocks for this month
+            ScrollView(.horizontal, showsIndicators: true) {
+                LazyHStack(spacing: 32) {
+                    ForEach(section.blocks, id: \.id) { block in
+                        ConversationBlockCard(block: block)
+                            .identifiable(block.id.uuidString)
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
+        }
+        .padding(8)
+    }
+}
+
+// MARK: - Conversation Block (Card without its own vertical ScrollView)
+
+struct ConversationBlock: Identifiable {
+    let id = UUID()
+    var chatID: Int64 = 0
+    var messages: [Message] = []
+}
+
+struct ConversationBlockCard: View {
+    let block: ConversationBlock
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text(conversationTitle(for: block))
+                .font(.title2.bold())
+                .foregroundColor(.primary)
+
+            // Messages in this conversation for the month
+            VStack(spacing: 14) {
+                ForEach(block.messages) { msg in
+                    HStack {
+                        if msg.isFromMe { Spacer(minLength: 50) }
+
+                        VStack(alignment: msg.isFromMe ? .trailing : .leading, spacing: 6) {
+                            if let path = msg.attachmentPath,
+                               let img = NSImage(contentsOfFile: path) {
+                                Image(nsImage: img)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxWidth: 320)
+                                    .cornerRadius(12)
+                            }
+
+                            if let text = msg.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                               !text.isEmpty {
+                                Text(text)
+                                    .padding(14)
+                                    .background(msg.isFromMe ? Color.blue : Color.gray.opacity(0.9))
+                                    .foregroundColor(.white)
+                                    .cornerRadius(20)
+                                    .frame(maxWidth: 360, alignment: msg.isFromMe ? .trailing : .leading)
+                            }
+
+                            Text(msg.date, format: .dateTime
+                                .month(.abbreviated)
+                                .day()
+                                .year()
+                                .hour()
+                                .minute())
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .opacity(0.8)
+                        }
+
+                        if !msg.isFromMe { Spacer(minLength: 50) }
+                    }
+                    .padding(.horizontal, 8)
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        .padding(28)
+        .frame(width: 500)  // Preserve your card width
+        .background(Color(.windowBackgroundColor).opacity(0.96))
+        .cornerRadius(30)
+        .shadow(radius: 10)
+    }
+
+    private func conversationTitle(for block: ConversationBlock) -> String {
+        if let sender = block.messages.first(where: { !$0.isFromMe })?.sender,
+           !sender.isEmpty, sender != "Unknown" {
+            return sender.hasPrefix("+") || sender.allSatisfy({ $0.isNumber || $0 == "+" })
+                ? formatPhoneNumber(sender)
+                : sender
+        }
+        return "Unknown Chat"
+    }
+
+    private func formatPhoneNumber(_ number: String) -> String {
+        let digits = number.replacingOccurrences(of: "[^0-9+]", with: "", options: .regularExpression)
+        if digits.hasPrefix("+1") && digits.count == 12 {
+            let area = String(digits.dropFirst(2).prefix(3))
+            let prefix = String(digits.dropFirst(5).prefix(3))
+            let line = String(digits.suffix(4))
+            return "(\(area)) \(prefix)-\(line)"
+        }
+        return digits
+    }
+}
+
+// MARK: - THE BEAUTIFUL DATE CAROUSEL (unchanged)
+
 struct DateCarousel: View {
     @Binding var selectedDate: Date
     let allDates: [Date]
@@ -136,101 +268,11 @@ struct DateCarousel: View {
                     proxy.scrollTo(newest, anchor: .center)
                 }
             }
-            .onChange(of: selectedDate) { newDate in
+            .onChange(of: selectedDate) { _, newDate in
                 withAnimation {
                     proxy.scrollTo(newDate, anchor: .center)
                 }
             }
         }
-    }
-}
-
-// MARK: - Data Structure
-struct ConversationBlock: Identifiable {
-    let id = UUID()
-    var chatID: Int64 = 0
-    var messages: [Message] = []
-}
-
-struct ConversationBlockView: View {
-    let block: ConversationBlock
-
-        var body: some View {
-            VStack(spacing: 18) {
-                Text(conversationTitle(for: block))
-                    .font(.title2.bold())
-                    .foregroundColor(.primary)
-
-                ScrollView(.vertical, showsIndicators: true) {
-                    VStack(spacing: 14) {
-                        ForEach(block.messages) { msg in
-                            HStack {
-                                if msg.isFromMe { Spacer(minLength: 50) }
-
-                                VStack(alignment: msg.isFromMe ? .trailing : .leading, spacing: 6) {
-                                    if let path = msg.attachmentPath,
-                                       let img = NSImage(contentsOfFile: path) {
-                                        Image(nsImage: img)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(maxWidth: 320)
-                                            .cornerRadius(12)
-                                    }
-
-                                    if let text = msg.text?.trimmingCharacters(in: .whitespacesAndNewlines),
-                                       !text.isEmpty {
-                                        Text(text)
-                                            .padding(14)
-                                            .background(msg.isFromMe ? Color.blue : Color.gray.opacity(0.9))
-                                            .foregroundColor(.white)
-                                            .cornerRadius(20)
-                                            .frame(maxWidth: 360, alignment: msg.isFromMe ? .trailing : .leading)
-                                    }
-
-                                    Text(msg.date, format: .dateTime
-                                        .month(.abbreviated)
-                                        .day()
-                                        .year()
-                                        .hour()
-                                        .minute())
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                        .opacity(0.8)
-                                }
-
-                                if !msg.isFromMe { Spacer(minLength: 50) }
-                            }
-                            .padding(.horizontal, 8)
-                        }
-                    }
-                    .padding(.vertical, 8)
-                }
-            }
-            .padding(28)
-            .frame(width: 500)  // ← GOLDEN WIDTH — perfect balance
-            .background(Color(.windowBackgroundColor).opacity(0.96))
-            .cornerRadius(30)
-            .shadow(radius: 10)
-        }
-
-    private func conversationTitle(for block: ConversationBlock) -> String {
-        if let sender = block.messages.first(where: { !$0.isFromMe })?.sender,
-           !sender.isEmpty, sender != "Unknown" {
-            return sender.hasPrefix("+") || sender.allSatisfy({ $0.isNumber || $0 == "+" })
-                ? formatPhoneNumber(sender)
-                : sender
-        }
-        return "Unknown Chat"
-    }
-
-    private func formatPhoneNumber(_ number: String) -> String {
-        let digits = number.replacingOccurrences(of: "[^0-9+]", with: "", options: .regularExpression)
-        if digits.hasPrefix("+1") && digits.count == 12 {
-            let area = String(digits.dropFirst(2).prefix(3))
-            let prefix = String(digits.dropFirst(5).prefix(3))
-            let line = String(digits.suffix(4))
-            return "(\(area)) \(prefix)-\(line)"
-        }
-        return digits
     }
 }
